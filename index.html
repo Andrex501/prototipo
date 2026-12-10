@@ -1,83 +1,58 @@
 <!DOCTYPE html>
 <html lang="es" class="h-full bg-slate-100">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartInventory Pro | Sistema de Gestión Retail y POS</title>
+  <title>SmartInventory Pro | Retail Management & POS System</title>
 
-  <!-- ================================================================= -->
-  <!-- 1. TAILWIND CSS                                                   -->
-  <!--    a) styles.css: Tailwind precompilado LOCAL (funciona offline,  -->
-  <!--       con file:// y sin depender de internet).                    -->
-  <!--    b) CDN oficial: capa adicional cuando hay conexión.            -->
-  <!-- ================================================================= -->
+  <!-- Tailwind CSS: local precompilado (offline/file://) + CDN oficial -->
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Fuentes Google (Inter) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
-    rel="stylesheet">
-
   <script>
-    // Solo se configura si el CDN cargó (evita errores sin conexión)
     if (window.tailwind) tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace']
           }
         }
       }
-    }
+    };
   </script>
 
   <style>
-    /* Estilos complementarios para garantizar renderizado profesional */
     body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-
-    /* Red de seguridad: ningún ícono SVG puede desbordar su contenedor */
-    svg {
+    /* Red de seguridad para iconos SVG (excluye gráficas .chart-svg) */
+    svg:not(.chart-svg) {
       display: inline-block;
       flex-shrink: 0;
       max-width: 3rem;
       max-height: 3rem;
     }
-
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
-
     .custom-scroll::-webkit-scrollbar-track {
       background: #f1f5f9;
     }
-
     .custom-scroll::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 9999px;
     }
-
     .custom-scroll::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-
     @media print {
       body * {
         visibility: hidden !important;
       }
-
-      #print-area,
-      #print-area * {
+      #print-area, #print-area * {
         visibility: visible !important;
       }
-
       #print-area {
         position: fixed !important;
         left: 0 !important;
@@ -88,625 +63,696 @@
         margin: 0 !important;
         box-shadow: none !important;
       }
-
       .no-print {
         display: none !important;
       }
     }
   </style>
 </head>
-
 <body class="h-full flex flex-col bg-slate-100 text-slate-800 antialiased">
 
   <!-- ================================================================= -->
-  <!-- 2. BARRA SUPERIOR / HEADER (TAILWIND NAVBAR)                      -->
+  <!-- 1. PANTALLA DE LOGIN (RBAC)                                       -->
   <!-- ================================================================= -->
-  <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-40 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-
-        <!-- Logo & Marca -->
-        <div class="flex items-center space-x-3 cursor-pointer" onclick="App.navigateTo('dashboard')">
-          <div
-            class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white">
-            <svg width="24" height="24" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center space-x-2">
-              <span class="font-black text-lg tracking-tight text-white">SmartInventory</span>
-              <span
-                class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-0.5 rounded-full font-bold border border-emerald-500/30">PRO</span>
-            </div>
-            <p class="text-[11px] text-slate-400 hidden sm:block">Retail Management & POS System</p>
-          </div>
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      
+      <!-- Cabecera del Login -->
+      <div class="bg-slate-900 p-6 text-white text-center space-y-2 border-b border-slate-800">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+          <svg width="24" height="24" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
         </div>
-
-        <!-- Pestañas de Navegación Principal (SPA) -->
-        <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
-
-          <button id="nav-btn-dashboard" onclick="App.navigateTo('dashboard')"
-            class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center space-x-2 text-white bg-slate-800 border border-slate-700 shadow-sm">
-            <svg width="16" height="16" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24" style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-            <span>Dashboard</span>
-          </button>
-
-          <button id="nav-btn-inventory" onclick="App.navigateTo('inventory')"
-            class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center space-x-2 text-slate-300 hover:text-white hover:bg-slate-800">
-            <svg width="16" height="16" class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24" style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            <span>Inventario</span>
-            <span id="nav-badge-alerts"
-              class="hidden ml-1 px-1.5 py-0.5 bg-amber-500/20 text-amber-300 text-[11px] font-bold rounded-full border border-amber-500/40">0</span>
-          </button>
-
-          <button id="nav-btn-pos" onclick="App.navigateTo('pos')"
-            class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center space-x-2 text-slate-300 hover:text-white hover:bg-slate-800">
-            <svg width="16" height="16" class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24" style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-            <span>Punto de Venta (POS)</span>
-            <span id="nav-badge-cart"
-              class="hidden ml-1 px-1.5 py-0.5 bg-emerald-500 text-white text-[11px] font-extrabold rounded-full">0</span>
-          </button>
-
-          <button id="nav-btn-sales" onclick="App.navigateTo('sales')"
-            class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center space-x-2 text-slate-300 hover:text-white hover:bg-slate-800">
-            <svg width="16" height="16" class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24" style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span>Registro de Ventas</span>
-          </button>
-        </nav>
-
-        <!-- Selector de Rol (Simulación RBAC) -->
-        <div class="flex items-center space-x-3">
-          <div
-            class="flex items-center space-x-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 shadow-inner">
-            <div class="w-6 h-6 rounded-md bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-              <svg width="14" height="14" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            </div>
-            <div class="flex flex-col">
-              <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Perfil Activo</span>
-              <select id="role-selector" onchange="Auth.changeRole(this.value)"
-                class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer">
-                <option value="admin" class="bg-slate-800 text-white">Administrador (Total)</option>
-                <option value="cajero" class="bg-slate-800 text-white">Cajero (Solo POS)</option>
-              </select>
-            </div>
-          </div>
+        <div class="flex items-center justify-center space-x-2">
+          <h1 class="text-xl font-black tracking-tight">SmartInventory</h1>
+          <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-0.5 rounded-full font-bold border border-emerald-500/30">PRO</span>
         </div>
-
+        <p class="text-xs text-slate-400">Sistema Integral de Inventarios, Kardex y Punto de Venta</p>
       </div>
-    </div>
-  </header>
 
-  <!-- Banner de advertencia cuando se está en modo Cajero -->
-  <div id="cajero-restriction-banner"
-    class="hidden bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-xs text-amber-800 flex items-center justify-between">
-    <div class="flex items-center space-x-2 max-w-7xl mx-auto w-full">
-      <svg width="16" height="16" class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor"
-        viewBox="0 0 24 24" style="flex-shrink:0">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <span><strong>Perfil Cajero Activo (RBAC):</strong> Acceso restringido exclusivamente a terminal POS y Registro de
-        Ventas.</span>
+      <!-- Formulario de Autenticación -->
+      <form id="login-form" class="p-6 space-y-4">
+        <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl flex items-center space-x-2">
+          <svg width="16" height="16" class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="login-error-text">Credenciales inválidas.</span>
+        </div>
+
+        <div>
+          <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Usuario</label>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="Ej: admin o cajero"
+                 class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña</label>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
+                 class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+        </div>
+
+        <button type="submit"
+                class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black rounded-xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center space-x-2">
+          <svg width="18" height="18" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+          </svg>
+          <span>Ingresar al Sistema</span>
+        </button>
+
+        <!-- Usuarios de Prueba Visibles -->
+        <div class="pt-4 border-t border-slate-100 space-y-2.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">Usuarios de Prueba (RBAC)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="btn-demo-admin"
+                    class="text-left p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/80 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-indigo-900">Administrador</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-200/70 text-indigo-800">Total</span>
+              </div>
+              <p class="text-[11px] font-mono text-indigo-700 mt-1">admin / admin123</p>
+            </button>
+
+            <button type="button" id="btn-demo-cajero"
+                    class="text-left p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/80 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-emerald-900">Cajero</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-200/70 text-emerald-800">Solo POS</span>
+              </div>
+              <p class="text-[11px] font-mono text-emerald-700 mt-1">cajero / cajero123</p>
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 
 
   <!-- ================================================================= -->
-  <!-- 3. CONTENEDOR PRINCIPAL (SPA)                                     -->
+  <!-- 2. WORKSPACE PRINCIPAL (OCULTO HASTA AUTENTICAR)                  -->
   <!-- ================================================================= -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div id="app-shell" class="hidden flex-1 flex flex-col">
 
-    <!-- =============================================================== -->
-    <!-- MÓDULO 1: DASHBOARD & ANALÍTICA                                 -->
-    <!-- =============================================================== -->
-    <section id="section-dashboard" class="space-y-6">
-
-      <!-- Encabezado del Dashboard -->
-      <div
-        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <div>
-          <div class="flex items-center space-x-2">
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Panel de Control & Analítica</h1>
-            <span
-              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-              ● En Vivo
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Métricas operativas del día, balance de inventario y alertas
-            tempranas de stock.</p>
-        </div>
-
-        <div class="flex items-center space-x-2">
-          <button onclick="StorageManager.resetToDefaults()"
-            class="inline-flex items-center space-x-1.5 px-3 py-2 border border-slate-300 text-xs font-semibold rounded-xl text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition">
-            <svg width="14" height="14" class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24" style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span>Restablecer Demo</span>
-          </button>
-
-          <button onclick="App.navigateTo('pos')"
-            class="inline-flex items-center space-x-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/20 transition">
-            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Nueva Venta (POS)</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Tarjetas Métricas (KPIs con Tailwind Cards) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-        <!-- KPI 1: Ingresos del Día -->
-        <div
-          class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ingresos del Día</span>
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-              $
-            </div>
-          </div>
-          <div class="mt-4">
-            <div id="kpi-today-income" class="text-2xl sm:text-3xl font-black text-slate-900">$0</div>
-            <p class="text-xs text-emerald-600 font-semibold flex items-center mt-1">
-              <svg width="14" height="14" class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
-              <span>Ventas liquidadas hoy</span>
-            </p>
-          </div>
-        </div>
-
-        <!-- KPI 2: Transacciones -->
-        <div
-          class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-indigo-300 hover:shadow-md transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Transacciones</span>
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
-            </div>
-          </div>
-          <div class="mt-4">
-            <div id="kpi-today-sales-count" class="text-2xl sm:text-3xl font-black text-slate-900">0</div>
-            <p class="text-xs text-slate-500 font-medium mt-1">Tickets de compra generados</p>
-          </div>
-        </div>
-
-        <!-- KPI 3: Total Productos y Existencias -->
-        <div
-          class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-blue-300 hover:shadow-md transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Catálogo Activo</span>
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-            </div>
-          </div>
-          <div class="mt-4">
-            <div id="kpi-total-products" class="text-2xl sm:text-3xl font-black text-slate-900">0</div>
-            <p id="kpi-total-units" class="text-xs text-slate-500 font-medium mt-1">0 unidades en almacén</p>
-          </div>
-        </div>
-
-        <!-- KPI 4: Alertas de Stock Crítico -->
-        <div
-          class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-amber-300 hover:shadow-md transition">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Alertas de Stock</span>
-            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-          </div>
-          <div class="mt-4">
-            <div class="flex items-baseline space-x-2">
-              <div id="kpi-low-stock-count" class="text-2xl sm:text-3xl font-black text-amber-600">0</div>
-              <span class="text-xs font-semibold text-slate-400">por reabastecer</span>
-            </div>
-            <p class="text-xs text-amber-700 font-semibold mt-1">
-              Stock actual ≤ Stock mínimo
-            </p>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Tabla de Alertas de Reabastecimiento -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div
-          class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-gradient-to-r from-amber-50/40 via-white to-white">
-          <div class="flex items-center space-x-3">
-            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-              <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+    <!-- Barra Superior / Navbar -->
+    <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-40 border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-3">
+          
+          <!-- Logo -->
+          <div id="brand-logo" class="flex items-center space-x-3 cursor-pointer flex-shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white">
+              <svg width="22" height="22" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
               </svg>
             </div>
             <div>
-              <h2 class="text-base font-bold text-slate-800">Alertas Tempranas de Reabastecimiento</h2>
-              <p class="text-xs text-slate-500">Productos con existencia por debajo del umbral mínimo de seguridad.</p>
+              <div class="flex items-center space-x-2">
+                <span class="font-black text-base sm:text-lg tracking-tight text-white">SmartInventory</span>
+                <span class="bg-emerald-500/20 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full font-bold border border-emerald-500/30">PRO</span>
+              </div>
+              <p class="text-[11px] text-slate-400 hidden lg:block">Retail Management & POS</p>
             </div>
           </div>
-          <span id="badge-total-alerts"
-            class="self-start sm:self-auto px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-            0 productos requieren atención
-          </span>
-        </div>
 
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead class="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 tracking-wider">
-              <tr>
-                <th class="py-3 px-4">SKU</th>
-                <th class="py-3 px-4">Producto</th>
-                <th class="py-3 px-4">Categoría</th>
-                <th class="py-3 px-4 text-center">Stock Actual</th>
-                <th class="py-3 px-4 text-center">Stock Mínimo</th>
-                <th class="py-3 px-4 text-center">Déficit</th>
-                <th class="py-3 px-4 text-center">Estado</th>
-                <th class="py-3 px-4 text-right">Acción Rápida</th>
-              </tr>
-            </thead>
-            <tbody id="dashboard-alerts-tbody" class="divide-y divide-slate-100">
-              <!-- Renderizado dinámico -->
-            </tbody>
-          </table>
+          <!-- Navegación Desktop -->
+          <nav class="hidden md:flex items-center space-x-1">
+            <button id="nav-btn-dashboard" data-nav="dashboard"
+                    class="nav-tab px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800">
+              <svg width="16" height="16" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+              </svg>
+              <span>Dashboard</span>
+            </button>
+
+            <button id="nav-btn-inventory" data-nav="inventory"
+                    class="nav-tab px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800">
+              <svg width="16" height="16" class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+              <span>Inventario</span>
+              <span id="nav-badge-alerts" class="hidden ml-1 px-1.5 py-0.5 bg-amber-500/20 text-amber-300 text-[10px] font-bold rounded-full border border-amber-500/40">0</span>
+            </button>
+
+            <button id="nav-btn-kardex" data-nav="kardex"
+                    class="nav-tab px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800">
+              <svg width="16" height="16" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+              </svg>
+              <span>Kardex</span>
+            </button>
+
+            <button id="nav-btn-pos" data-nav="pos"
+                    class="nav-tab px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800">
+              <svg width="16" height="16" class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+              <span>POS</span>
+              <span id="nav-badge-cart" class="hidden ml-1 px-1.5 py-0.5 bg-emerald-500 text-white text-[10px] font-extrabold rounded-full">0</span>
+            </button>
+
+            <button id="nav-btn-sales" data-nav="sales"
+                    class="nav-tab px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800">
+              <svg width="16" height="16" class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span>Ventas</span>
+            </button>
+          </nav>
+
+          <!-- Usuario Autenticado & Cerrar Sesión -->
+          <div class="flex items-center space-x-2">
+            <div class="hidden sm:flex items-center space-x-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+              <div class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <svg width="14" height="14" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+              </div>
+              <div class="leading-tight">
+                <div id="header-user-name" class="text-xs font-bold text-white">Usuario</div>
+                <div id="header-user-role" class="text-[10px] font-semibold text-emerald-400">Rol</div>
+              </div>
+            </div>
+
+            <button id="btn-logout" title="Cerrar sesión"
+                    class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 hover:text-white border border-rose-500/30 transition">
+              <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+              </svg>
+              <span class="hidden sm:inline">Salir</span>
+            </button>
+
+            <button id="btn-mobile-menu" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800">
+              <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 
-    </section>
+      <!-- Menú Móvil -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-2 space-y-1">
+        <button data-nav="dashboard" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:bg-slate-800">Dashboard</button>
+        <button data-nav="inventory" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:bg-slate-800">Inventario</button>
+        <button data-nav="kardex" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:bg-slate-800">Kardex</button>
+        <button data-nav="pos" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:bg-slate-800">Punto de Venta (POS)</button>
+        <button data-nav="sales" class="mobile-nav-item w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:bg-slate-800">Registro de Ventas</button>
+      </div>
+    </header>
 
+    <!-- Banner RBAC para Cajero -->
+    <div id="cajero-restriction-banner" class="hidden bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-xs text-amber-900">
+      <div class="flex items-center space-x-2 max-w-7xl mx-auto">
+        <svg width="16" height="16" class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span><strong>Perfil Cajero Activo (RBAC):</strong> Acceso habilitado exclusivamente para Punto de Venta (POS) y Registro de Ventas.</span>
+      </div>
+    </div>
 
-    <!-- =============================================================== -->
-    <!-- MÓDULO 2: INVENTARIO (CRUD COMPLETO)                            -->
-    <!-- =============================================================== -->
-    <section id="section-inventory" class="hidden space-y-6">
+    <!-- ================================================================= -->
+    <!-- CONTENIDO PRINCIPAL DE MÓDULOS                                    -->
+    <!-- ================================================================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-      <!-- Encabezado de Inventario -->
-      <div
-        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <div>
-          <h1 class="text-2xl font-black text-slate-900 tracking-tight">Catálogo y Control de Inventarios</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Gestión completa de existencias, precios de venta,
-            categorías y umbrales mínimos.</p>
+      <!-- --------------------------------------------------------------- -->
+      <!-- MÓDULO 1: DASHBOARD & ANALÍTICA                                 -->
+      <!-- --------------------------------------------------------------- -->
+      <section id="section-dashboard" class="space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <div class="flex items-center space-x-2">
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Panel de Control & Analítica</h2>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">● En Vivo</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Métricas operativas del día, distribución por categoría y alertas tempranas de stock.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-dashboard-csv"
+                    class="inline-flex items-center space-x-1.5 px-3.5 py-2 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl transition">
+              <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span>Exportar Reporte CSV</span>
+            </button>
+
+            <button id="btn-reset-demo"
+                    class="inline-flex items-center space-x-1.5 px-3 py-2 border border-slate-300 text-xs font-semibold rounded-xl text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition">
+              <svg width="14" height="14" class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span>Restablecer Demo</span>
+            </button>
+
+            <button data-nav="pos"
+                    class="inline-flex items-center space-x-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/20 transition">
+              <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              <span>Nueva Venta (POS)</span>
+            </button>
+          </div>
         </div>
-        <div>
-          <button onclick="InventoryModule.openCreateModal()"
-            class="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-indigo-600/20 transition">
-            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+
+        <!-- 4 Tarjetas KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Ingresos del Día</span>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black">$</div>
+            </div>
+            <div class="mt-4">
+              <div id="kpi-today-income" class="text-2xl sm:text-3xl font-black text-slate-900">$0</div>
+              <p class="text-xs text-emerald-600 font-semibold mt-1">Ventas liquidadas hoy</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Transacciones</span>
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div id="kpi-today-sales-count" class="text-2xl sm:text-3xl font-black text-slate-900">0</div>
+              <p class="text-xs text-slate-500 font-medium mt-1">Tickets de compra hoy</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Catálogo Activo</span>
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div id="kpi-total-products" class="text-2xl sm:text-3xl font-black text-slate-900">0</div>
+              <p id="kpi-total-units" class="text-xs text-slate-500 font-medium mt-1">0 unidades en almacén</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Alertas de Stock</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex items-baseline space-x-2">
+                <div id="kpi-low-stock-count" class="text-2xl sm:text-3xl font-black text-amber-600">0</div>
+                <span class="text-xs font-semibold text-slate-400">por reabastecer</span>
+              </div>
+              <p class="text-xs text-amber-700 font-semibold mt-1">Stock actual ≤ Stock mínimo</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfica por Categoría (Dona + Barras) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Distribución Analítica por Categoría</h3>
+              <p class="text-xs text-slate-500">Visualización en tiempo real del peso de cada categoría en el negocio.</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+              <button id="chart-mode-inventario" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                Inventario (Unidades)
+              </button>
+              <button id="chart-mode-ventas" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                Ventas ($)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Gráfica de Dona SVG -->
+            <div class="lg:col-span-4 flex flex-col items-center justify-center">
+              <div id="dashboard-donut-chart" class="relative w-48 h-48 flex items-center justify-center"></div>
+            </div>
+            <!-- Gráfica de Barras Horizontales -->
+            <div id="dashboard-bars-chart" class="lg:col-span-8 space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Tabla de Alertas Tempranas -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-gradient-to-r from-amber-50/50 via-white to-white">
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-800">Alertas Tempranas de Reabastecimiento</h3>
+                <p class="text-xs text-slate-500">Productos con existencia por debajo del umbral mínimo de seguridad.</p>
+              </div>
+            </div>
+            <span id="badge-total-alerts" class="self-start sm:self-auto px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+              0 productos requieren atención
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead class="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 tracking-wider">
+                <tr>
+                  <th class="py-3 px-4">SKU</th>
+                  <th class="py-3 px-4">Producto</th>
+                  <th class="py-3 px-4">Categoría</th>
+                  <th class="py-3 px-4 text-center">Stock Actual</th>
+                  <th class="py-3 px-4 text-center">Stock Mínimo</th>
+                  <th class="py-3 px-4 text-center">Déficit</th>
+                  <th class="py-3 px-4 text-center">Estado</th>
+                  <th class="py-3 px-4 text-right">Acción Rápida</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-alerts-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- --------------------------------------------------------------- -->
+      <!-- MÓDULO 2: CATÁLOGO E INVENTARIO (CRUD)                          -->
+      <!-- --------------------------------------------------------------- -->
+      <section id="section-inventory" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Catálogo y Control de Inventarios</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Gestión CRUD de productos, precios de venta y umbrales mínimos de stock.</p>
+          </div>
+          <button id="btn-new-product"
+                  class="inline-flex items-center space-x-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md shadow-indigo-600/20 transition self-start sm:self-auto">
+            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
             <span>Nuevo Producto</span>
           </button>
         </div>
-      </div>
 
-      <!-- Barra de Filtros y Búsqueda -->
-      <div
-        class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <!-- Input de Búsqueda -->
-        <div class="relative flex-1">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+        <!-- Filtros -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </div>
+            <input type="text" id="inventory-search-input" placeholder="Buscar por nombre o código SKU..."
+                   class="block w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
           </div>
-          <input type="text" id="inventory-search-input" oninput="InventoryModule.handleSearch(this.value)"
-            placeholder="Buscar por nombre o código SKU..."
-            class="block w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="inventory-category-filter" class="border border-slate-300 rounded-xl text-xs py-2 px-3 bg-white text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Todas las Categorías</option>
+            </select>
+
+            <select id="inventory-stock-filter" class="border border-slate-300 rounded-xl text-xs py-2 px-3 bg-white text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">Todos los Estados</option>
+              <option value="OK">Óptimo</option>
+              <option value="POR_AGOTARSE">Por agotarse</option>
+              <option value="OUT">Agotado</option>
+              <option value="LOW">Todas las Alertas (Por agotarse + Agotado)</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Filtros por Categoría y Stock -->
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="inventory-category-filter" onchange="InventoryModule.handleCategoryFilter(this.value)"
-            class="border border-slate-300 rounded-xl text-xs py-2 px-3 bg-white text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="ALL">Todas las Categorías</option>
+        <!-- Tabla CRUD -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead class="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-4">SKU</th>
+                  <th class="py-3.5 px-4">Nombre del Producto</th>
+                  <th class="py-3.5 px-4">Categoría</th>
+                  <th class="py-3.5 px-4 text-right">Precio Venta</th>
+                  <th class="py-3.5 px-4 text-center">Stock Actual</th>
+                  <th class="py-3.5 px-4 text-center">Stock Mínimo</th>
+                  <th class="py-3.5 px-4 text-center">Estado</th>
+                  <th class="py-3.5 px-4 text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+            <span id="inventory-count-label" class="font-medium">Mostrando 0 productos</span>
+            <span class="text-slate-400 font-medium">Persistencia POO activa en LocalStorage</span>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- --------------------------------------------------------------- -->
+      <!-- MÓDULO 3: KARDEX / MOVIMIENTOS DE INVENTARIO                    -->
+      <!-- --------------------------------------------------------------- -->
+      <section id="section-kardex" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Kardex / Movimientos de Inventario</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Trazabilidad automática de cada ENTRADA (alta/reabastecimiento) y SALIDA (venta POS).</p>
+          </div>
+          <div class="bg-amber-50 text-amber-800 border border-amber-200 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-2 self-start sm:self-auto">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="kardex-count-badge">0 movimientos registrados</span>
+          </div>
+        </div>
+
+        <!-- Filtros Kardex -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </div>
+            <input type="text" id="kardex-search-input" placeholder="Buscar por SKU, producto o usuario responsable..."
+                   class="block w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+          </div>
+
+          <select id="kardex-type-filter" class="border border-slate-300 rounded-xl text-xs py-2 px-3 bg-white text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">Todos los Movimientos</option>
+            <option value="ENTRADA">Solo ENTRADAS</option>
+            <option value="SALIDA">Solo SALIDAS</option>
           </select>
-
-          <select id="inventory-stock-filter" onchange="InventoryModule.handleStockFilter(this.value)"
-            class="border border-slate-300 rounded-xl text-xs py-2 px-3 bg-white text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="ALL">Todos los Estados</option>
-            <option value="LOW">Alertas (Bajo / Agotado)</option>
-            <option value="OK">Stock Óptimo</option>
-            <option value="OUT">Agotados (0 uds)</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Tabla de Productos -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead class="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 tracking-wider">
-              <tr>
-                <th class="py-3.5 px-4">SKU</th>
-                <th class="py-3.5 px-4">Nombre del Producto</th>
-                <th class="py-3.5 px-4">Categoría</th>
-                <th class="py-3.5 px-4 text-right">Precio Venta</th>
-                <th class="py-3.5 px-4 text-center">Stock Actual</th>
-                <th class="py-3.5 px-4 text-center">Stock Mínimo</th>
-                <th class="py-3.5 px-4 text-center">Estado</th>
-                <th class="py-3.5 px-4 text-center">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="inventory-table-tbody" class="divide-y divide-slate-100">
-              <!-- Renderizado dinámico -->
-            </tbody>
-          </table>
         </div>
 
-        <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-          <span id="inventory-count-label" class="font-medium">Mostrando 0 productos</span>
-          <span class="text-slate-400 font-medium">Persistencia activa en LocalStorage</span>
-        </div>
-      </div>
-
-    </section>
-
-
-    <!-- =============================================================== -->
-    <!-- MÓDULO 3: PUNTO DE VENTA (POS)                                  -->
-    <!-- =============================================================== -->
-    <section id="section-pos" class="hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- PANEL IZQUIERDO: CATÁLOGO DE PRODUCTOS (7/12 o 8/12) -->
-        <div class="lg:col-span-7 xl:col-span-8 space-y-4">
-
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                  <span>Terminal de Venta Rápida</span>
-                </h2>
-                <p class="text-xs text-slate-500">Haz clic en cualquier producto para sumarlo al ticket de cobro.</p>
-              </div>
-              <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-bold"
-                id="pos-products-count">
-                0 disponibles
-              </span>
-            </div>
-
-            <!-- Buscador POS -->
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                  style="flex-shrink:0">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                </svg>
-              </div>
-              <input type="text" id="pos-search-input" oninput="POSModule.handleSearch(this.value)"
-                placeholder="Escanear código de barras o buscar por nombre..."
-                class="block w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 font-semibold transition">
-            </div>
-
-            <!-- Chips de Categorías -->
-            <div id="pos-category-chips" class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 custom-scroll">
-              <!-- Renderizado dinámico -->
-            </div>
+        <!-- Tabla Kardex -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead class="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-4">Fecha y Hora</th>
+                  <th class="py-3.5 px-4">SKU</th>
+                  <th class="py-3.5 px-4">Producto</th>
+                  <th class="py-3.5 px-4 text-center">Tipo</th>
+                  <th class="py-3.5 px-4 text-center">Cantidad</th>
+                  <th class="py-3.5 px-4 text-center">Stock Final</th>
+                  <th class="py-3.5 px-4">Motivo</th>
+                  <th class="py-3.5 px-4">Usuario Responsable</th>
+                </tr>
+              </thead>
+              <tbody id="kardex-table-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
-
-          <!-- Grid de Tarjetas de Productos (Tailwind Cards) -->
-          <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-            <!-- Tarjetas generadas dinámicamente -->
-          </div>
-
         </div>
+      </section>
 
-        <!-- PANEL DERECHO: TICKET / CARRITO DE VENTA -->
-        <div class="lg:col-span-5 xl:col-span-4 sticky top-20">
-          <div
-            class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-6.5rem)]">
 
-            <!-- Encabezado del Ticket -->
-            <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
-              <div class="flex items-center space-x-2">
-                <div
-                  class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
-                  <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    style="flex-shrink:0">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      <!-- --------------------------------------------------------------- -->
+      <!-- MÓDULO 4: PUNTO DE VENTA (POS)                                  -->
+      <!-- --------------------------------------------------------------- -->
+      <section id="section-pos" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- Catálogo POS -->
+          <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span>Terminal de Venta Rápida</span>
+                  </h2>
+                  <p class="text-xs text-slate-500">Haz clic en cualquier producto para añadirlo al ticket de compra.</p>
+                </div>
+                <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-bold" id="pos-products-count">0 disponibles</span>
+              </div>
+
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                   </svg>
                 </div>
-                <div>
-                  <h3 class="font-bold text-sm text-white">Ticket de Venta</h3>
-                  <span class="text-[11px] text-slate-400 font-mono">#ORD-ACTUAL</span>
-                </div>
-              </div>
-              <button onclick="POSModule.clearCart()" title="Limpiar ticket"
-                class="text-slate-400 hover:text-rose-400 transition p-1.5 rounded-lg hover:bg-slate-800">
-                <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                  style="flex-shrink:0">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-
-            <!-- Lista de Ítems en el Carrito (Scrollable) -->
-            <div id="pos-cart-items-container"
-              class="flex-1 overflow-y-auto p-3 space-y-2 divide-y divide-slate-100 custom-scroll">
-              <!-- Renderizado dinámico -->
-            </div>
-
-            <!-- Resumen Financiero y Botón de Cobro -->
-            <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-3">
-              <div class="space-y-1.5 text-xs">
-                <div class="flex justify-between text-slate-600 font-medium">
-                  <span>Subtotal neto:</span>
-                  <span id="pos-subtotal" class="font-bold text-slate-800">$0</span>
-                </div>
-                <div class="flex justify-between text-slate-600 font-medium">
-                  <span>IVA discriminado (19%):</span>
-                  <span id="pos-tax" class="font-bold text-slate-800">$0</span>
-                </div>
-                <div class="border-t border-slate-200 pt-1.5 flex justify-between text-sm">
-                  <span class="font-black text-slate-900">TOTAL A COBRAR:</span>
-                  <span id="pos-total" class="font-black text-emerald-600 text-lg sm:text-xl">$0</span>
-                </div>
+                <input type="text" id="pos-search-input" placeholder="Buscar por nombre o código SKU..."
+                       class="block w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold transition">
               </div>
 
-              <!-- Botón Cobrar -->
-              <button id="pos-checkout-btn" onclick="POSModule.openCheckoutModal()" disabled
-                class="w-full py-3 px-4 rounded-xl font-black text-sm text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-lg shadow-emerald-600/20 flex items-center justify-center space-x-2 transition">
-                <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                  style="flex-shrink:0">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                <span>Cobrar / Registrar Venta</span>
-              </button>
+              <div id="pos-category-chips" class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 custom-scroll"></div>
             </div>
 
+            <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- Carrito / Ticket POS -->
+          <div class="lg:col-span-5 xl:col-span-4 sticky top-20">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-6.5rem)]">
+              <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+                    <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-sm text-white">Ticket de Venta</h3>
+                    <span class="text-[11px] text-slate-400 font-mono">IVA 19% incluido</span>
+                  </div>
+                </div>
+                <button id="btn-pos-clear" title="Vaciar carrito"
+                        class="text-slate-400 hover:text-rose-400 transition p-1.5 rounded-lg hover:bg-slate-800">
+                  <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div id="pos-cart-items-container" class="flex-1 overflow-y-auto p-3 space-y-2 divide-y divide-slate-100 custom-scroll"></div>
+
+              <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-3">
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex justify-between text-slate-600 font-medium">
+                    <span>Subtotal neto:</span>
+                    <span id="pos-subtotal" class="font-bold text-slate-800">$0</span>
+                  </div>
+                  <div class="flex justify-between text-slate-600 font-medium">
+                    <span>IVA (19%):</span>
+                    <span id="pos-tax" class="font-bold text-slate-800">$0</span>
+                  </div>
+                  <div class="border-t border-slate-200 pt-1.5 flex justify-between text-sm">
+                    <span class="font-black text-slate-900">TOTAL A COBRAR:</span>
+                    <span id="pos-total" class="font-black text-emerald-600 text-lg sm:text-xl">$0</span>
+                  </div>
+                </div>
+
+                <button id="pos-checkout-btn" disabled
+                        class="w-full py-3 px-4 rounded-xl font-black text-sm text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-lg shadow-emerald-600/20 flex items-center justify-center space-x-2 transition">
+                  <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                  </svg>
+                  <span>Cobrar / Registrar Venta</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- --------------------------------------------------------------- -->
+      <!-- MÓDULO 5: REGISTRO DE VENTAS Y REPORTES                         -->
+      <!-- --------------------------------------------------------------- -->
+      <section id="section-sales" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Registro Histórico de Ventas</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Historial de tickets liquidados, detalle tributario y exportación a CSV.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="sales-total-recorded-badge">0 ventas registradas</span>
+            </div>
+
+            <button id="btn-export-sales-csv"
+                    class="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
+              <svg width="16" height="16" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span>Exportar Ventas a CSV</span>
+            </button>
           </div>
         </div>
 
-      </div>
-    </section>
-
-
-    <!-- =============================================================== -->
-    <!-- MÓDULO 4: REGISTRO DE VENTAS                                    -->
-    <!-- =============================================================== -->
-    <section id="section-sales" class="hidden space-y-6">
-
-      <div
-        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <div>
-          <h1 class="text-2xl font-black text-slate-900 tracking-tight">Registro Histórico de Ventas</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Auditoría completa de transacciones, tickets emitidos y
-            desglose tributario.</p>
-        </div>
-        <div>
-          <div
-            class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="sales-total-recorded-badge">0 ventas registradas</span>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead class="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 tracking-wider">
+                <tr>
+                  <th class="py-3.5 px-4">Ticket / ID</th>
+                  <th class="py-3.5 px-4">Fecha y Hora</th>
+                  <th class="py-3.5 px-4">Responsable</th>
+                  <th class="py-3.5 px-4">Método Pago</th>
+                  <th class="py-3.5 px-4">Detalle de Productos</th>
+                  <th class="py-3.5 px-4 text-right">Subtotal</th>
+                  <th class="py-3.5 px-4 text-right">IVA (19%)</th>
+                  <th class="py-3.5 px-4 text-right">Total Cobrado</th>
+                  <th class="py-3.5 px-4 text-center">Ticket</th>
+                </tr>
+              </thead>
+              <tbody id="sales-history-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Tabla de Ventas -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead class="bg-slate-50 text-[11px] uppercase font-bold text-slate-500 tracking-wider">
-              <tr>
-                <th class="py-3.5 px-4">Ticket / ID</th>
-                <th class="py-3.5 px-4">Fecha y Hora</th>
-                <th class="py-3.5 px-4">Método Pago</th>
-                <th class="py-3.5 px-4">Detalle de Productos</th>
-                <th class="py-3.5 px-4 text-right">Subtotal</th>
-                <th class="py-3.5 px-4 text-right">IVA (19%)</th>
-                <th class="py-3.5 px-4 text-right">Total Cobrado</th>
-                <th class="py-3.5 px-4 text-center">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="sales-history-tbody" class="divide-y divide-slate-100">
-              <!-- Renderizado de transacciones -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </section>
-
-  </main>
+    </main>
+  </div>
 
 
   <!-- ================================================================= -->
-  <!-- 4. MODALES CON TAILWIND                                           -->
+  <!-- 3. MODALES                                                        -->
   <!-- ================================================================= -->
 
-  <!-- Modal 1: Crear / Editar Producto -->
-  <div id="modal-product"
-    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Modal Producto (Crear / Editar) -->
+  <div id="modal-product" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden">
-
       <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
-        <div class="flex items-center space-x-2">
-          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
-            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-          </div>
-          <h3 id="modal-product-title" class="font-bold text-base">Nuevo Producto</h3>
-        </div>
-        <button onclick="InventoryModule.closeModal()" class="text-slate-400 hover:text-white transition">
-          <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            style="flex-shrink:0">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        <h3 id="modal-product-title" class="font-bold text-base">Nuevo Producto</h3>
+        <button id="btn-close-product-modal" type="button" class="text-slate-400 hover:text-white transition">
+          <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
-      <form id="form-product" onsubmit="InventoryModule.saveProduct(event)" class="p-5 space-y-4">
+      <form id="form-product" class="p-5 space-y-4">
         <input type="hidden" id="prod-id">
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Código SKU *</label>
-          <input type="text" id="prod-sku" required placeholder="Ej: SKU-101"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          <input type="text" id="prod-sku" required placeholder="Ej: SKU-011"
+                 class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Nombre Comercial del Producto *</label>
           <input type="text" id="prod-name" required placeholder="Ej: Café Colombiano Especial 500g"
-            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                 class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Categoría *</label>
             <input type="text" id="prod-category" list="category-suggestions" required placeholder="Categoría"
-              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
             <datalist id="category-suggestions">
               <option value="Alimentos">
               <option value="Despensa">
@@ -719,249 +765,160 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Precio de Venta ($) *</label>
-            <input type="number" id="prod-price" min="0" step="100" required placeholder="0"
-              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Precio Venta ($) *</label>
+            <input type="number" id="prod-price" min="1" step="1" required placeholder="0"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Stock Actual (Existencias) *</label>
-            <input type="number" id="prod-stock" min="0" required placeholder="0"
-              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Stock Actual *</label>
+            <input type="number" id="prod-stock" min="0" step="1" required placeholder="0"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Stock Mínimo (Alerta) *</label>
-            <input type="number" id="prod-min-stock" min="1" required placeholder="5"
-              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Stock Mínimo *</label>
+            <input type="number" id="prod-min-stock" min="0" step="1" required placeholder="5"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
           </div>
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-2">
-          <button type="button" onclick="InventoryModule.closeModal()"
-            class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          <button id="btn-cancel-product-modal" type="button"
+                  class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
             Cancelar
           </button>
           <button type="submit"
-            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md transition">
+                  class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md transition">
             Guardar Producto
           </button>
         </div>
       </form>
-
     </div>
   </div>
 
-
-  <!-- Modal 2: Pasarela de Cobro POS -->
-  <div id="modal-checkout"
-    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Modal Checkout POS -->
+  <div id="modal-checkout" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden">
-
       <div class="p-5 bg-emerald-700 text-white flex items-center justify-between">
-        <div class="flex items-center space-x-2">
-          <svg width="20" height="20" class="w-5 h-5 text-emerald-200" fill="none" stroke="currentColor"
-            viewBox="0 0 24 24" style="flex-shrink:0">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <h3 class="font-bold text-base">Completar Cobro y Facturar</h3>
-        </div>
-        <button onclick="POSModule.closeCheckoutModal()" class="text-emerald-200 hover:text-white transition">
-          <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            style="flex-shrink:0">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        <h3 class="font-bold text-base">Completar Cobro y Facturar</h3>
+        <button id="btn-close-checkout-modal" type="button" class="text-emerald-200 hover:text-white transition">
+          <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
       <div class="p-5 space-y-4">
-        <!-- Resumen del Total -->
         <div class="bg-emerald-50 rounded-2xl p-4 text-center border border-emerald-100">
           <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Total a Percibir</span>
           <div id="checkout-modal-total" class="text-3xl font-black text-emerald-700 mt-0.5">$0</div>
-          <span id="checkout-modal-items-count" class="text-xs text-emerald-600 font-semibold">0 artículos en el
-            ticket</span>
+          <span id="checkout-modal-items-count" class="text-xs text-emerald-600 font-semibold">0 artículos</span>
         </div>
 
-        <!-- Métodos de Pago -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Método de Pago:</label>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="POSModule.setPaymentMethod('EFECTIVO')" id="pay-btn-cash"
-              class="pay-method-btn py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center space-y-1 transition border-emerald-500 bg-emerald-50 text-emerald-700">
-              <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span>Efectivo</span>
-            </button>
-            <button type="button" onclick="POSModule.setPaymentMethod('TARJETA')" id="pay-btn-card"
-              class="pay-method-btn py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center space-y-1 transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
-              <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
-              <span>Tarjeta</span>
-            </button>
-            <button type="button" onclick="POSModule.setPaymentMethod('TRANSFERENCIA')" id="pay-btn-qr"
-              class="pay-method-btn py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center space-y-1 transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
-              <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                style="flex-shrink:0">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              <span>Transferencia</span>
-            </button>
+            <button type="button" data-pay="EFECTIVO" class="pay-method-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition border-emerald-500 bg-emerald-50 text-emerald-700">Efectivo</button>
+            <button type="button" data-pay="TARJETA" class="pay-method-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Tarjeta</button>
+            <button type="button" data-pay="TRANSFERENCIA" class="pay-method-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Transferencia</button>
           </div>
         </div>
 
-        <!-- Efectivo y Cálculo de Cambio -->
         <div id="checkout-cash-fields" class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Monto Entregado por Cliente ($):</label>
-            <input type="number" id="checkout-cash-received" oninput="POSModule.calculateChange()"
-              placeholder="Ingrese monto..."
-              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-black text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <input type="number" id="checkout-cash-received" min="0"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-black text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
           </div>
           <div class="flex justify-between items-center text-xs">
             <span class="text-slate-600 font-semibold">Cambio / Vueltos:</span>
-            <span id="checkout-cash-change" class="text-sm font-black text-slate-800">$0</span>
+            <span id="checkout-cash-change" class="text-sm font-black text-emerald-700">$0</span>
           </div>
         </div>
 
         <div class="pt-2 flex items-center justify-end space-x-2">
-          <button type="button" onclick="POSModule.closeCheckoutModal()"
-            class="px-4 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          <button id="btn-cancel-checkout" type="button"
+                  class="px-4 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
             Volver
           </button>
-          <button type="button" onclick="POSModule.processSale()"
-            class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/20 flex items-center space-x-1.5 transition">
-            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-              style="flex-shrink:0">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
-            <span>Confirmar e Imprimir</span>
+          <button id="btn-confirm-sale" type="button"
+                  class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/20 transition">
+            Confirmar e Imprimir
           </button>
         </div>
-
       </div>
-
     </div>
   </div>
 
-
-  <!-- Modal 3: Ticket / Recibo de Venta (Imprimible) -->
-  <div id="modal-receipt"
-    class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Modal Ticket de Venta Imprimible -->
+  <div id="modal-receipt" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
-
       <div class="no-print p-4 bg-slate-900 text-white flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Venta Registrada</span>
-        <button onclick="document.getElementById('modal-receipt').classList.add('hidden')"
-          class="text-slate-400 hover:text-white">
-          <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            style="flex-shrink:0">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Ticket de Venta</span>
+        <button id="btn-close-receipt-top" type="button" class="text-slate-400 hover:text-white">
+          <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
-      <!-- Área de Impresión Térmica -->
       <div id="print-area" class="p-6 text-slate-800 text-xs font-mono space-y-4">
         <div class="text-center space-y-1">
           <div class="font-black text-sm tracking-widest uppercase">SMARTINVENTORY PRO</div>
           <div class="text-[10px] text-slate-500">NIT: 901.482.319-1 • Régimen Común</div>
-          <div class="text-[10px] text-slate-500">Calle 72 # 11-45, Local 102</div>
-          <div class="text-[10px] text-slate-500">PBX: (601) 345-6789</div>
+          <div class="text-[10px] text-slate-500">Calle 72 # 11-45, Local 102 • Bogotá</div>
         </div>
 
         <div class="border-t border-b border-dashed border-slate-300 py-2 space-y-0.5 text-[11px]">
-          <div class="flex justify-between">
-            <span>Ticket:</span>
-            <span id="receipt-id" class="font-bold">#VTA-1001</span>
-          </div>
-          <div class="flex justify-between">
-            <span>Fecha/Hora:</span>
-            <span id="receipt-date">30/10/2026 20:00</span>
-          </div>
-          <div class="flex justify-between">
-            <span>Atendido por:</span>
-            <span id="receipt-cashier">Cajero Principal</span>
-          </div>
-          <div class="flex justify-between">
-            <span>Método Pago:</span>
-            <span id="receipt-payment-method">EFECTIVO</span>
-          </div>
+          <div class="flex justify-between"><span>Ticket:</span><span id="receipt-id" class="font-bold">#VTA-0000</span></div>
+          <div class="flex justify-between"><span>Fecha/Hora:</span><span id="receipt-date">-</span></div>
+          <div class="flex justify-between"><span>Atendido por:</span><span id="receipt-cashier">-</span></div>
+          <div class="flex justify-between"><span>Método Pago:</span><span id="receipt-payment-method">-</span></div>
         </div>
 
-        <div>
-          <table class="w-full text-left text-[11px]">
-            <thead>
-              <tr class="border-b border-slate-200">
-                <th class="py-1">Cant. / Detalle</th>
-                <th class="py-1 text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody id="receipt-items-tbody" class="divide-y divide-slate-100">
-              <!-- Renderizado de ítems -->
-            </tbody>
-          </table>
-        </div>
+        <table class="w-full text-left text-[11px]">
+          <thead>
+            <tr class="border-b border-slate-200">
+              <th class="py-1">Cant. / Detalle</th>
+              <th class="py-1 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="receipt-items-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
 
         <div class="border-t border-dashed border-slate-300 pt-2 space-y-1 text-[11px]">
-          <div class="flex justify-between">
-            <span>Subtotal:</span>
-            <span id="receipt-subtotal">$0</span>
-          </div>
-          <div class="flex justify-between">
-            <span>IVA (19%):</span>
-            <span id="receipt-tax">$0</span>
-          </div>
+          <div class="flex justify-between"><span>Subtotal Neto:</span><span id="receipt-subtotal">$0</span></div>
+          <div class="flex justify-between"><span>IVA (19%):</span><span id="receipt-tax">$0</span></div>
           <div class="flex justify-between font-bold text-sm text-slate-900 border-t border-slate-200 pt-1">
-            <span>TOTAL:</span>
-            <span id="receipt-total">$0</span>
+            <span>TOTAL:</span><span id="receipt-total">$0</span>
           </div>
         </div>
 
-        <div class="text-center text-[10px] text-slate-500 pt-2 border-t border-dashed border-slate-200 space-y-0.5">
-          <p>¡Gracias por su compra en SmartInventory!</p>
-          <p>Conserve este ticket para cambios o garantías.</p>
+        <div class="text-center text-[10px] text-slate-500 pt-2 border-t border-dashed border-slate-200">
+          <p>¡Gracias por su compra en SmartInventory Pro!</p>
         </div>
       </div>
 
       <div class="no-print p-4 bg-slate-50 border-t border-slate-200 flex gap-2">
-        <button onclick="window.print()"
-          class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl flex items-center justify-center space-x-1.5 transition">
-          <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            style="flex-shrink:0">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          <span>Imprimir Recibo</span>
+        <button id="btn-print-receipt" type="button" class="flex-1 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition">
+          Imprimir Ticket
         </button>
-        <button onclick="document.getElementById('modal-receipt').classList.add('hidden')"
-          class="px-4 py-2 border border-slate-300 text-xs font-semibold text-slate-700 rounded-xl hover:bg-slate-100 transition">
+        <button id="btn-close-receipt-bottom" type="button" class="px-4 py-2 border border-slate-300 text-xs font-semibold text-slate-700 rounded-xl hover:bg-slate-100 transition">
           Cerrar
         </button>
       </div>
-
     </div>
   </div>
 
-
-  <!-- ================================================================= -->
-  <!-- 5. SISTEMA DE TOASTS NOTIFICACIONES                               -->
-  <!-- ================================================================= -->
+  <!-- Contenedor de Notificaciones Toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
-  <!-- Vinculación del Script Modular -->
-  <script src="app.js"></script>
+  <!-- Scripts en orden de dependencias POO (compatible con file:// y HTTP) -->
+  <script src="src/models/Dominio.js"></script>
+  <script src="src/services/ServiciosSistema.js"></script>
+  <script src="src/app.js"></script>
 </body>
-
 </html>
